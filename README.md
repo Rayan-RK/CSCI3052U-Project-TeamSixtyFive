@@ -25,6 +25,13 @@ Specifically, this project aims to:
   when evaluated on geographically unseen regions.
 - Compare conventional machine learning approaches with
   transfer learning-based deep learning architectures.
+- Investigate the contribution of spatial resolution, pretrained
+  representations, data augmentation, and class-weighted loss
+  to out-of-distribution generalization.
+- Evaluate model sensitivity to image perturbations and
+  geographic boundary proximity.
+- Identify land-cover classes that are particularly susceptible
+  to geographic distribution shift.
 
 ## Dataset
 
