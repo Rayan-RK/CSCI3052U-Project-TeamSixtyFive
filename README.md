@@ -45,6 +45,18 @@ Earth administrative boundaries. The corresponding RGB images
 are then assigned to their respective geographic partitions
 using their sample identifiers.
 
+Western and Central European samples constitute the development
+set, while Southern and Eastern European samples constitute the
+geographic OOD test set.
+
+The development set is further divided into training (80%) and
+validation (20%) subsets using stratified random sampling to
+preserve class proportions.
+
+Hyperparameter selection is performed using development
+validation performance, while the geographically separated
+test set is used for OOD evaluation.
+
 ## Dataset
 
 We use [EuroSAT v2](https://zenodo.org/records/7711810), containing 27,000 paired RGB and multispectral Sentinel-2 patches across 10 land-cover classes. The implemented models use the **RGB images only**. The saved geographic manifest excludes 3,189 patches from modelling: 2,074 outside the selected study regions and 1,115 with unresolved country or border/coast assignments.
