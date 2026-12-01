@@ -9,6 +9,8 @@ This project investigates how geographic domain shift affects satellite land-cov
 
 The primary evaluation metric is Macro-F1, which gives equal weight to each land-cover class despite regional class-frequency shifts.
 
+Satellite land-cover classification has applications in environmental monitoring, agricultural planning, urban development, and natural resource management. However, models trained on imagery from one geographic region may struggle when deployed in regions with different climatic conditions, vegetation patterns, and land-use characteristics.
+
 ## Dataset
 
 We use [EuroSAT v2](https://zenodo.org/records/7711810), containing 27,000 paired RGB and multispectral Sentinel-2 patches across 10 land-cover classes. The implemented models use the **RGB images only**. The saved geographic manifest excludes 3,189 patches from modelling: 2,074 outside the selected study regions and 1,115 with unresolved country or border/coast assignments.
