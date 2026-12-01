@@ -148,7 +148,7 @@ Full tables and interpretation are in `reports/milestone5_results.md`.
 - All model runs use fixed seeds (`SPLIT_SEED = 42`; final seeds `[42, 100, 2026, 777, 999]`). These repeated seeds measure training variability on one fixed split, not variation across independently sampled geographic domains.
 - The OOD class distribution is uneven; for example, `Pasture` has only 54 OOD samples.
 - Original M5 metadata records Git commit `0668fe9`, which predates the commit adding `src/run_milestone5.py`. The experiments were therefore run from an uncommitted or otherwise incompletely captured source state. The exact original uncommitted state cannot be fully established, and the historical metadata has not been altered.
-- Raw datasets and model checkpoints are excluded from Git. The committed CSV and PNG artifacts preserve the submitted results, but a successful fresh-clone full training run has not yet been documented.
+- Raw datasets and model checkpoints are excluded from Git. The committed CSV and PNG artifacts preserve the submitted results, but a successful fresh-clone full training run has not been documented just yet.
 
 ## External Data, Models, and Software
 
