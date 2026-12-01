@@ -33,6 +33,18 @@ Specifically, this project aims to:
 - Identify land-cover classes that are particularly susceptible
   to geographic distribution shift.
 
+## Geographic Partitioning Methodology
+
+Unlike conventional random dataset partitioning, this project
+uses country-level geographic separation to evaluate model
+generalization across distinct European regions.
+
+Country assignments are derived from geographic metadata
+associated with the EuroSAT multispectral imagery and Natural
+Earth administrative boundaries. The corresponding RGB images
+are then assigned to their respective geographic partitions
+using their sample identifiers.
+
 ## Dataset
 
 We use [EuroSAT v2](https://zenodo.org/records/7711810), containing 27,000 paired RGB and multispectral Sentinel-2 patches across 10 land-cover classes. The implemented models use the **RGB images only**. The saved geographic manifest excludes 3,189 patches from modelling: 2,074 outside the selected study regions and 1,115 with unresolved country or border/coast assignments.
