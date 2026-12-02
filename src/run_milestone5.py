@@ -291,7 +291,55 @@ def main():
         if path.suffix.lower() in {".jpg", ".jpeg", ".png"}
     }
     data["path"] = data["sample_id"].map(image_paths)
-    data = data.dropna(subset=["path"]).reset_index(drop=True)
+    if data["sample_id"].duplicated().any():
+        raise ValueError("Duplicate sample identifiers detected.")
+
+    missing_images = data[data["path"].isna()]
+
+    if not missing_images.empty:
+        raise FileNotFoundError(
+            f"{len(missing_images)} images are missing. "
+            f"Examples: {missing_images['sample_id'].head(5).tolist()}"
+        )
+
+    if data["country_code"].isna().any():
+        raise ValueError("Missing geographic country assignments.")
+
+    expected_counts = {
+        "development": 17580,
+        "ood_test": 6231
+    }
+
+    for partition, expected in expected_counts.items():
+        actual = len(data[data["candidate_partition"] == partition])
+
+        if actual != expected:
+            raise ValueError(
+                f"{partition}: expected {expected} samples, found {actual}."
+            )
+
+    dev_countries = set(
+        data.loc[
+            data["candidate_partition"] == "development",
+            "country_code"
+        ]
+    )
+
+    ood_countries = set(
+        data.loc[
+            data["candidate_partition"] == "ood_test",
+            "country_code"
+        ]
+    )
+
+    overlap = dev_countries & ood_countries
+
+    if overlap:
+        raise ValueError(f"Geographic partition overlap: {overlap}")
+
+    data = data.reset_index(drop=True)
+
+    print("Dataset integrity checks passed.")
 
     classes = sorted(data["class"].unique())
     class_to_idx = {c: i for i, c in enumerate(classes)}
