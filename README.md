@@ -129,6 +129,14 @@ The ResNet code uses `torchvision.models.ResNet18_Weights.DEFAULT`. On first use
 
 ## Reproducing the Main Results
 
+To regenerate summary statistics and the comparison figure from the committed per-seed CSV, run:
+
+```powershell
+python src/reproduce_results.py
+```
+
+This command does not train models. It reads `outputs/m5_raw_per_seed.csv`, checks the regenerated summaries against the historical Milestone 5 table within four-decimal rounding tolerance, and writes new files under `outputs/reproduced/`.
+
 The historical pipeline writes directly to `outputs/` and can overwrite the committed Milestone 5 artifacts. Run full reproduction in a **separate clone**, not in the submission checkout:
 
 ```powershell
