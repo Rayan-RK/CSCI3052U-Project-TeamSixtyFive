@@ -1,7 +1,43 @@
 # Out-of-Distribution Generalization in Satellite Land Cover Classification
 
-**Course:** CSCI 3052U: Machine Learning I
-**Team:** SixtyFive.AI
+**Course:** CSCI 3052U: Machine Learning I  
+**Team:** SixtyFive.AI  
+**Milestone:** 6 — Final Project
+
+[Presentation recording](https://youtu.be/aNuMVN6ef1k) | [Main results](#milestone-5-results-summary) | [Quick start](#quick-start)
+
+## Quick Start
+
+Regenerate the main tables and comparison figure from the committed experimental metrics. **No dataset download, GPU, PyTorch installation, or model retraining is required.**
+
+Clone the repository:
+
+```bash
+git clone https://github.com/Rayan-RK/CSCI3052U-Project-TeamSixtyFive.git
+cd CSCI3052U-Project-TeamSixtyFive
+```
+
+Use Python 3.11 and create an isolated environment. On Windows (PowerShell):
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-reproduce.txt
+.\.venv\Scripts\python.exe src/reproduce_results.py
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+On macOS or Linux:
+
+```bash
+python3.11 -m venv .venv
+.venv/bin/python -m pip install -r requirements-reproduce.txt
+.venv/bin/python src/reproduce_results.py
+.venv/bin/python -m unittest discover -s tests -v
+```
+
+The single result-regeneration entry point, after activating the environment, is `python src/reproduce_results.py`.
+
+> **Verification:** All 12 aggregate metric summaries matched the historical results, and all six automated tests passed in an isolated Windows Python 3.11 environment. A fresh GitHub clone and full model retraining have not yet been verified.
 
 ## Project Overview
 
@@ -73,36 +109,38 @@ Raw imagery is excluded from Git. EuroSAT v2 on Zenodo is the dataset release us
 - `src/`: geographic manifest construction, baselines, result aggregation, and the Milestone 5 pipeline.
 - `outputs/`: committed metadata, manifests, raw metrics, experiment logs, and figures.
 - `reports/`: milestone proposals, progress materials, and the Milestone 5 results report.
-- `requirements.txt`: the original unpinned dependency list used for the Milestone 5 work.
+- `requirements.txt`: partially pinned dependencies for full training and data preparation.
+- `requirements-reproduce.txt`: pinned direct dependencies for lightweight result regeneration and testing.
+- `tests/`: automated checks for manifest integrity, experimental consistency, and result regeneration.
 
 ## Environment Setup
 
-Use **Python 3.11**, matching the Milestone 5 execution record. The original `requirements.txt` lists the required packages without version pins. It was used by the teammate who successfully ran the Milestone 5 experiments, but it does not fully reconstruct that environment. Historical metadata records Python 3.11.9 and PyTorch 2.6.0+cu124 but does not record every installed package version. Dependency pinning and fresh-clone environment verification will therefore be coordinated separately with that teammate.
+Python 3.11 is recommended, matching the historical Milestone 5 environment.
 
-Create and activate a virtual environment from the repository root:
+### Lightweight Result Regeneration (Recommended)
 
-```powershell
-py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-```
+Follow the [Quick Start](#quick-start) to install the pinned direct dependencies in `requirements-reproduce.txt`. This environment was successfully tested on Windows using Python 3.11. Transitive dependencies are not fully locked. The macOS and Linux commands are provided for convenience and have not been independently verified.
 
-Install the original project requirements:
+### Full Experimental Environment (Optional)
 
-```powershell
+For model training, data preparation, or exploratory analysis, create a separate Python 3.11 environment and activate it before installing:
+
+```bash
 python -m pip install -r requirements.txt
 ```
 
-Because `requirements.txt` is unpinned, the resolver may select newer compatible versions. The historical M5 run used PyTorch 2.6.0+cu124 on CUDA hardware; users who require a particular CPU or CUDA build should select the appropriate PyTorch installation for their machine before installing the remaining requirements. This repository does not claim that every possible resolved environment has been verified.
+The historical run used Python 3.11.9 and PyTorch 2.6.0+cu124 on NVIDIA CUDA hardware. The current training dependency list is partially pinned using available installed versions; it does not reconstruct the complete historical environment. Users may need a platform-specific CPU or CUDA PyTorch build. Full dependency installation and fresh-clone retraining have not been verified.
 
-Verify imports and record the installed environment:
+To verify full-environment imports and record installed versions:
 
-```powershell
-python -c "import numpy, pandas, scipy, sklearn, torch, torchvision, PIL, matplotlib, rasterio, shapefile, shapely, pyproj; print('torch', torch.__version__, 'cuda', torch.cuda.is_available())"
+```bash
+python -c "import numpy, pandas, scipy, sklearn, torch, torchvision, PIL, matplotlib, rasterio, albumentations, shapefile, shapely, pyproj; print('torch', torch.__version__, 'cuda', torch.cuda.is_available())"
 python -m pip freeze
 ```
 
-## Data Preparation
+## Data Preparation (Optional for Full Training)
+
+The saved metrics and manifest are sufficient for lightweight result regeneration. The following steps are only needed for dataset-dependent experiments or EDA.
 
 1. For the model scripts, place the RGB class directories under `data/EuroSAT_RGB/EuroSAT_RGB/`, or allow `src/run_milestone5.py` to download its expected RGB archive from the DFKI endpoint on first run.
 2. The EDA notebook uses different default roots: `data/EuroSAT_RGB/` for RGB and `data/EuroSAT_MS/` for multispectral data, with the class directories immediately inside each root. These defaults can be overridden with the `EUROSAT_RGB_DIR` and `EUROSAT_MS_DIR` environment variables. The current notebook writes generated files to `outputs/eda/`; it does not regenerate the historical root-level `outputs/` artifacts in place.
@@ -129,36 +167,57 @@ The ResNet code uses `torchvision.models.ResNet18_Weights.DEFAULT`. On first use
 
 ## Reproducing the Main Results
 
-To regenerate summary statistics and the comparison figure from the committed per-seed CSV, run:
+### Saved-Result Regeneration (Recommended)
 
-```powershell
+After installing `requirements-reproduce.txt` and activating the environment, run from the repository root:
+
+```bash
 python src/reproduce_results.py
 ```
 
-This command does not train models. It reads `outputs/m5_raw_per_seed.csv`, checks the regenerated summaries against the historical Milestone 5 table within four-decimal rounding tolerance, and writes new files under `outputs/reproduced/`.
+The script reads `outputs/m5_raw_per_seed.csv` and regenerates aggregate statistics, 95% confidence intervals, geographic performance declines, and the main comparison figure. It verifies all 12 aggregate metric summaries against the historical Milestone 5 table within the numerical tolerance of ±0.000051.
 
-The historical pipeline writes directly to `outputs/` and can overwrite the committed Milestone 5 artifacts. Run full reproduction in a **separate clone**, not in the submission checkout:
+Generated files:
 
-```powershell
-Set-Location C:\path\to\a\separate\parent
-git clone https://github.com/Rayan-RK/CSCI3052U-Project-TeamSixtyFive.git TeamSixtyFive-reproduction
-Set-Location TeamSixtyFive-reproduction
-# Create and install the Python 3.11 environment as described above.
+- `outputs/reproduced/main_results.csv`
+- `outputs/reproduced/model_comparison_ci.png`
+
+The original Milestone 5 metrics remain unchanged. Generated figure files may differ across environments.
+
+### Automated Tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+All six tests passed in the isolated Windows Python 3.11 environment using the pinned regeneration dependencies (2.172 seconds). The tests cover expected models and seed counts, manifest counts and unique identifiers, geographic separation, valid metric ranges, duplicate model-seed pairs, agreement with historical aggregate results, and generation of expected output files.
+
+### Full Experimental Training (Optional)
+
+The historical pipeline writes directly to `outputs/` and may overwrite committed Milestone 5 artifacts. Run it only in a separate clone with the full training environment installed:
+
+```bash
 python -u src/run_milestone5.py
 ```
 
-The exact main-result regeneration command is:
-
-```powershell
-python -u src/run_milestone5.py
-```
-
-It performs:
+This is the full training and evaluation command, not the lightweight result-regeneration command. It requires RGB imagery, compatible training dependencies, and suitable compute resources. It performs:
 
 1. Twelve validation-only hyperparameter trials for PCA + Random Forest and twelve for ResNet-18 (`E001–E024`).
 2. Five-seed evaluation of the majority baseline, tuned PCA + Random Forest, and tuned ResNet-18 (`E025–E039`).
 3. Per-class error analysis, high-confidence error export, and confusion matrices.
 4. Learning-rate and border-buffer sensitivity, perturbation robustness, and component ablations (`E040–E047`).
+
+### Country-Grouped Validation (Optional)
+
+In response to peer feedback, a five-fold country-grouped validation script was implemented for PCA + Random Forest. With the necessary training dependencies and RGB imagery, run:
+
+```bash
+python src/run_grouped_validation.py
+```
+
+All five folds were successfully generated. Fold 3 lacks HerbaceousVegetation validation samples, illustrating the class-distribution challenges of geographic grouping. The subsequent RGB download from the DFKI endpoint timed out, so full grouped training and its performance remain unverified. No new grouped-validation scores are claimed.
+
+### Historical Experimental Artifacts
 
 Expected primary outputs include:
 
@@ -189,6 +248,10 @@ All models used the same saved development/OOD sample memberships. Hyperparamete
 | PCA + Random Forest (400 trees) | 0.7157 ± 0.0028 | 0.6997 ± 0.0027 | 0.4481 ± 0.0022 | 0.4374 ± 0.0024 |
 | **ResNet-18 (64×64)** | **0.9902 ± 0.0008** | **0.9903 ± 0.0008** | **0.8809 ± 0.0046** | **0.8561 ± 0.0054** |
 
+Values are mean ± sample standard deviation across five fixed training seeds.
+
+![Historical model comparison with confidence intervals](outputs/m5_fig1_model_comparison_ci.png)
+
 Evidence-based interpretation:
 
 - ResNet-18 has the highest saved geographic OOD Macro-F1: `0.8561 ± 0.0054`, compared with `0.4374 ± 0.0024` for PCA + Random Forest.
@@ -205,6 +268,10 @@ Full tables and interpretation are in `reports/milestone5_results.md`.
 - The OOD class distribution is uneven; for example, `Pasture` has only 54 OOD samples.
 - Original M5 metadata records Git commit `0668fe9`, which predates the commit adding `src/run_milestone5.py`. The experiments were therefore run from an uncommitted or otherwise incompletely captured source state. The exact original uncommitted state cannot be fully established, and the historical metadata has not been altered.
 - Raw datasets and model checkpoints are excluded from Git. The committed CSV and PNG artifacts preserve the submitted results, but a successful fresh-clone full training run has not been documented just yet.
+
+- Lightweight regeneration and all six tests passed in an isolated Windows Python 3.11 environment. A fresh-clone regeneration test is still pending.
+- Country-grouped validation was implemented and five folds were generated, but full grouped training was blocked by the dataset download timeout.
+- The regeneration dependencies have pinned direct versions; full training dependencies remain partially pinned and their compatibility has not been fully verified.
 
 ## External Data, Models, and Software
 
