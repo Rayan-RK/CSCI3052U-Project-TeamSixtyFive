@@ -37,7 +37,7 @@ python3.11 -m venv .venv
 
 The single result-regeneration entry point, after activating the environment, is `python src/reproduce_results.py`.
 
-> **Verification:** All 12 aggregate metric summaries matched the historical results, and all six automated tests passed in an isolated Windows Python 3.11 environment. A fresh GitHub clone and full model retraining have not yet been verified.
+> **Milestone 6 verification:** The main results table and comparison graph were successfully regenerated from a fresh clone using the pinned dependencies in `requirements-reproduce.txt`. All 12 aggregate metric summaries matched the historical results, and all six automated tests passed in an isolated Windows Python 3.11 environment.
 
 ## Project Overview
 
@@ -269,7 +269,7 @@ Full tables and interpretation are in `reports/milestone5_results.md`.
 - Original M5 metadata records Git commit `0668fe9`, which predates the commit adding `src/run_milestone5.py`. The experiments were therefore run from an uncommitted or otherwise incompletely captured source state. The exact original uncommitted state cannot be fully established, and the historical metadata has not been altered.
 - Raw datasets and model checkpoints are excluded from Git. The committed CSV and PNG artifacts preserve the submitted results, but a successful fresh-clone full training run has not been documented just yet.
 
-- Lightweight regeneration and all six tests passed in an isolated Windows Python 3.11 environment. A fresh-clone regeneration test is still pending.
+- All six automated tests passed in an isolated Windows Python 3.11 environment. The main results table and comparison graph were successfully regenerated from a fresh clone using the pinned direct dependencies in `requirements-reproduce.txt`.
 - Country-grouped validation was implemented and five folds were generated, but full grouped training was blocked by the dataset download timeout.
 - The regeneration dependencies have pinned direct versions; full training dependencies remain partially pinned and their compatibility has not been fully verified.
 
